@@ -90,7 +90,13 @@ router.patch(
       throw new ApiError(409, 'This pet has already been adopted.')
     }
 
-    await requests.updateOne({ _id: id, status: 'pending' }, { $set: { status } })
+    const updateResult = await requests.updateOne(
+      { _id: id, status: 'pending' },
+      { $set: { status } },
+    )
+    if (updateResult.matchedCount === 0) {
+      throw new ApiError(409, 'This request has already been finalized.')
+    }
 
     if (status === 'approved') {
       await getPetsCollection().updateOne(

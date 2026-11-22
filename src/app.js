@@ -9,6 +9,8 @@ import myRequestsRouter from './routes/myRequests.js'
 
 const app = express()
 
+app.disable('x-powered-by')
+
 app.use(
   cors({
     origin(origin, callback) {
@@ -16,7 +18,9 @@ app.use(
       if (!origin || allowed.includes(origin)) {
         return callback(null, true)
       }
-      return callback(new Error('Origin is not allowed by CORS'))
+      const error = new Error('This origin is not allowed to access the API.')
+      error.status = 403
+      return callback(error)
     },
     credentials: true,
   }),

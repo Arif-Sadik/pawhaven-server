@@ -10,6 +10,13 @@ export function errorHandler(err, req, res, next) {
     return next(err)
   }
 
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      success: false,
+      message: 'Request body must be valid JSON.',
+    })
+  }
+
   const status = err.status || err.statusCode || 500
   const message =
     status >= 500 ? 'Something went wrong on the server' : err.message
@@ -18,5 +25,5 @@ export function errorHandler(err, req, res, next) {
     console.error('Unhandled server error:', err.message)
   }
 
-  res.status(status).json({ success: false, message })
+  return res.status(status).json({ success: false, message })
 }

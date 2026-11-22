@@ -7,11 +7,13 @@ import { buildPetPayload, buildPetUpdatePayload } from '../validators/pet.js'
 
 const router = Router()
 
+const PUBLIC_PET_PROJECTION = { ownerUid: 0, ownerEmail: 0 }
+
 router.get(
   '/',
   asyncHandler(async (req, res) => {
     const pets = await getPetsCollection()
-      .find({})
+      .find({}, { projection: PUBLIC_PET_PROJECTION })
       .sort({ createdAt: -1, _id: -1 })
       .toArray()
     return sendSuccess(res, pets)
@@ -22,7 +24,7 @@ router.get(
   '/featured',
   asyncHandler(async (req, res) => {
     const pets = await getPetsCollection()
-      .find({ status: 'available' })
+      .find({ status: 'available' }, { projection: PUBLIC_PET_PROJECTION })
       .sort({ createdAt: -1, _id: -1 })
       .limit(6)
       .toArray()

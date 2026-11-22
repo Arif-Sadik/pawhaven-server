@@ -5,7 +5,7 @@ export function getAllowedOrigins() {
   if (!configured) return DEFAULT_CLIENT_ORIGINS
   return configured
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/$/, ''))
     .filter(Boolean)
 }
 
@@ -30,6 +30,12 @@ export function validateEnv() {
     console.warn(
       `Missing environment variables: ${missing.join(', ')}. ` +
         'Database and authenticated routes will be unavailable until they are configured.',
+    )
+  }
+
+  if (env.nodeEnv === 'production' && !process.env.CLIENT_ORIGIN) {
+    console.warn(
+      'CLIENT_ORIGIN is not set in production. Only local development origins will be allowed.',
     )
   }
 
