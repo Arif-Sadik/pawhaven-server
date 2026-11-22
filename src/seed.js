@@ -1,6 +1,12 @@
 import 'dotenv/config'
 import { connectToDatabase, closeDatabase } from './config/db.js'
 import { validateEnv } from './config/env.js'
+import { seedPets } from './data/seedPets.js'
+
+const DEMO_OWNER = {
+  ownerUid: 'seed-demo-owner',
+  ownerEmail: 'demo@pawhaven.example',
+}
 
 async function main() {
   validateEnv()
@@ -12,7 +18,30 @@ async function main() {
     return
   }
 
-  console.log('Seed foundation is ready. Sample pet records are added with the pet APIs milestone.')
+  const pets = db.collection('pets')
+  const now = new Date()
+
+  const operations = seedPets.map((pet) => ({
+    updateOne: {
+      filter: { seedKey: pet.seedKey },
+      update: {
+        $set: {
+          ...pet,
+          ...DEMO_OWNER,
+          isSeed: true,
+          updatedAt: now,
+        },
+        $setOnInsert: { createdAt: now },
+      },
+      upsert: true,
+    },
+  }))
+
+  const result = await pets.bulkWrite(operations)
+  console.log(
+    `Seed complete: ${result.upsertedCount} inserted, ${result.modifiedCount} updated.`,
+  )
+  console.log('Seeded pets are demonstration records owned by demo@pawhaven.example.')
 }
 
 main()

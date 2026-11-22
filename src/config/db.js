@@ -1,5 +1,6 @@
 import { MongoClient } from 'mongodb'
 import { env } from './env.js'
+import { ensureIndexes } from '../db/indexes.js'
 
 let client = null
 let database = null
@@ -14,6 +15,7 @@ export async function connectToDatabase() {
   client = new MongoClient(env.mongoUri, { serverSelectionTimeoutMS: 8000 })
   await client.connect()
   database = client.db(env.dbName)
+  await ensureIndexes(database)
   console.log(`Connected to MongoDB database: ${env.dbName}`)
   return database
 }

@@ -1,0 +1,138 @@
+export const seedPets = [
+  {
+    seedKey: 'seed-milo',
+    name: 'Milo',
+    species: 'Dog',
+    breed: 'Beagle',
+    age: 2,
+    gender: 'Male',
+    image:
+      'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=900&q=80',
+    healthStatus: 'Healthy, vaccinated and dewormed',
+    vaccinationStatus: 'Fully vaccinated',
+    location: 'Dhanmondi, Dhaka',
+    adoptionFee: 4500,
+    description:
+      'Milo is a friendly beagle who loves morning walks and curling up beside people. He is comfortable with children and gets along well with other dogs.',
+    status: 'available',
+  },
+  {
+    seedKey: 'seed-luna',
+    name: 'Luna',
+    species: 'Cat',
+    breed: 'Domestic Shorthair',
+    age: 1,
+    gender: 'Female',
+    image:
+      'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=80',
+    healthStatus: 'Healthy and litter trained',
+    vaccinationStatus: 'Fully vaccinated',
+    location: 'Gulshan, Dhaka',
+    adoptionFee: 3000,
+    description:
+      'Luna is a calm indoor cat with a soft grey coat. She enjoys sunny windowsills, gentle play sessions, and quiet company in the evening.',
+    status: 'available',
+  },
+  {
+    seedKey: 'seed-coco',
+    name: 'Coco',
+    species: 'Bird',
+    breed: 'Green-cheeked Conure',
+    age: 3,
+    gender: 'Unknown',
+    image:
+      'https://images.unsplash.com/photo-1552728089-57bdde30beb3?auto=format&fit=crop&w=900&q=80',
+    healthStatus: 'Healthy with clipped wings',
+    vaccinationStatus: 'Not applicable for this species',
+    location: 'Uttara, Dhaka',
+    adoptionFee: 5500,
+    description:
+      'Coco is a curious conure who likes company and short training sessions. She needs an owner who understands that parrots require daily attention and a safe cage.',
+    status: 'available',
+  },
+  {
+    seedKey: 'seed-biscuit',
+    name: 'Biscuit',
+    species: 'Rabbit',
+    breed: 'Dutch Rabbit',
+    age: 1,
+    gender: 'Male',
+    image:
+      'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=900&q=80',
+    healthStatus: 'Healthy and active',
+    vaccinationStatus: 'Vaccinated against common rabbit diseases',
+    location: 'Mirpur, Dhaka',
+    adoptionFee: 2500,
+    description:
+      'Biscuit is a gentle rabbit who enjoys fresh hay, leafy greens, and a quiet corner to explore. He would do best in a home with a secure indoor pen.',
+    status: 'available',
+  },
+  {
+    seedKey: 'seed-roxy',
+    name: 'Roxy',
+    species: 'Dog',
+    breed: 'German Shepherd Mix',
+    age: 4,
+    gender: 'Female',
+    image:
+      'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=900&q=80',
+    healthStatus: 'Healthy, needs daily exercise',
+    vaccinationStatus: 'Fully vaccinated',
+    location: 'Bashundhara, Dhaka',
+    adoptionFee: 6000,
+    description:
+      'Roxy is a loyal companion with plenty of energy. She already knows basic commands and would suit a family that can give her regular outdoor exercise.',
+    status: 'available',
+  },
+  {
+    seedKey: 'seed-pepper',
+    name: 'Pepper',
+    species: 'Cat',
+    breed: 'Bengal Mix',
+    age: 2,
+    gender: 'Female',
+    image:
+      'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=900&q=80',
+    healthStatus: 'Healthy and playful',
+    vaccinationStatus: 'Fully vaccinated',
+    location: 'Mohammadpur, Dhaka',
+    adoptionFee: 3500,
+    description:
+      'Pepper is an energetic cat who loves climbing and chasing toys. She is used to an indoor routine and would enjoy a home with a window perch.',
+    status: 'available',
+  },
+  {
+    seedKey: 'seed-kiwi',
+    name: 'Kiwi',
+    species: 'Bird',
+    breed: 'Budgerigar',
+    age: 1,
+    gender: 'Male',
+    image:
+      'https://images.unsplash.com/photo-1522926193341-e9ffd686c60f?auto=format&fit=crop&w=900&q=80',
+    healthStatus: 'Healthy and social',
+    vaccinationStatus: 'Not applicable for this species',
+    location: 'Chattogram',
+    adoptionFee: 1800,
+    description:
+      'Kiwi is a lively budgie who chirps through the morning. He is comfortable with people and would benefit from a spacious cage and daily interaction.',
+    status: 'available',
+  },
+  {
+    seedKey: 'seed-snowy',
+    name: 'Snowy',
+    species: 'Rabbit',
+    breed: 'Lionhead Rabbit',
+    age: 2,
+    gender: 'Female',
+    image:
+      'https://images.unsplash.com/photo-1535241749838-299277b6305f?auto=format&fit=crop&w=900&q=80',
+    healthStatus: 'Healthy and calm',
+    vaccinationStatus: 'Vaccinated against common rabbit diseases',
+    location: 'Sylhet',
+    adoptionFee: 2800,
+    description:
+      'Snowy is a soft-natured rabbit with a fluffy mane. She likes a predictable routine, fresh vegetables, and a calm household.',
+    status: 'available',
+  },
+]
