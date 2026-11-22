@@ -3,6 +3,7 @@ import { getPetsCollection } from '../db/collections.js'
 import { requireAuth } from '../middleware/auth.js'
 import { asyncHandler, ApiError, sendSuccess } from '../utils/http.js'
 import { toObjectId } from '../utils/objectId.js'
+import { buildPetPayload } from '../validators/pet.js'
 
 const router = Router()
 
@@ -26,6 +27,31 @@ router.get(
       .limit(6)
       .toArray()
     return sendSuccess(res, pets)
+  }),
+)
+
+
+router.post(
+  '/',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    if (!req.user.email) {
+      throw new ApiError(400, 'A verified email address is required to create a listing.')
+    }
+
+    const payload = buildPetPayload(req.body)
+    const now = new Date()
+    const pet = {
+      ...payload,
+      ownerUid: req.user.uid,
+      ownerEmail: req.user.email,
+      status: 'available',
+      createdAt: now,
+      updatedAt: now,
+    }
+
+    const result = await getPetsCollection().insertOne(pet)
+    return sendSuccess(res, { ...pet, _id: result.insertedId }, 201)
   }),
 )
 
