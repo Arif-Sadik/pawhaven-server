@@ -56,6 +56,30 @@ router.post(
 )
 
 router.get(
+  '/:id/requests',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const id = toObjectId(req.params.id, 'pet id')
+    const pet = await getPetsCollection().findOne(
+      { _id: id },
+      { projection: { ownerUid: 1 } },
+    )
+    if (!pet) {
+      throw new ApiError(404, 'Pet not found.')
+    }
+    if (pet.ownerUid !== req.user.uid) {
+      throw new ApiError(403, 'You can only view requests for your own listings.')
+    }
+
+    const requests = await getRequestsCollection()
+      .find({ petId: id })
+      .sort({ requestDate: -1, _id: -1 })
+      .toArray()
+    return sendSuccess(res, requests)
+  }),
+)
+
+router.get(
   '/:id',
   requireAuth,
   asyncHandler(async (req, res) => {

@@ -59,6 +59,51 @@ router.post(
   }),
 )
 
+router.patch(
+  '/:id/status',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const id = toObjectId(req.params.id, 'request id')
+    const { status } = req.body
+
+    if (status !== 'approved' && status !== 'rejected') {
+      throw new ApiError(400, 'Status must be either approved or rejected.')
+    }
+
+    const requests = getRequestsCollection()
+    const request = await requests.findOne({ _id: id })
+    if (!request) {
+      throw new ApiError(404, 'Adoption request not found.')
+    }
+
+    const pet = await getPetsCollection().findOne({ _id: request.petId })
+    if (!pet) {
+      throw new ApiError(404, 'The related pet no longer exists.')
+    }
+    if (pet.ownerUid !== req.user.uid) {
+      throw new ApiError(403, 'Only the pet owner can review adoption requests.')
+    }
+    if (request.status !== 'pending') {
+      throw new ApiError(409, 'This request has already been finalized.')
+    }
+    if (status === 'approved' && pet.status !== 'available') {
+      throw new ApiError(409, 'This pet has already been adopted.')
+    }
+
+    await requests.updateOne({ _id: id, status: 'pending' }, { $set: { status } })
+
+    if (status === 'approved') {
+      await getPetsCollection().updateOne(
+        { _id: pet._id },
+        { $set: { status: 'adopted', updatedAt: new Date() } },
+      )
+    }
+
+    const updated = await requests.findOne({ _id: id })
+    return sendSuccess(res, updated)
+  }),
+)
+
 router.delete(
   '/:id',
   requireAuth,
