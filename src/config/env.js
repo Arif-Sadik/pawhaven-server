@@ -10,7 +10,28 @@ export function getAllowedOrigins() {
 }
 
 export const env = {
+  nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
   mongoUri: process.env.MONGODB_URI || '',
   dbName: process.env.DB_NAME || 'petAdoptionDB',
+  firebaseProjectId: process.env.FIREBASE_PROJECT_ID || '',
+  firebaseClientEmail: process.env.FIREBASE_CLIENT_EMAIL || '',
+  firebasePrivateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
+}
+
+export function validateEnv() {
+  const missing = []
+  if (!env.mongoUri) missing.push('MONGODB_URI')
+  if (!env.firebaseProjectId) missing.push('FIREBASE_PROJECT_ID')
+  if (!env.firebaseClientEmail) missing.push('FIREBASE_CLIENT_EMAIL')
+  if (!env.firebasePrivateKey) missing.push('FIREBASE_PRIVATE_KEY')
+
+  if (missing.length > 0) {
+    console.warn(
+      `Missing environment variables: ${missing.join(', ')}. ` +
+        'Database and authenticated routes will be unavailable until they are configured.',
+    )
+  }
+
+  return missing
 }
