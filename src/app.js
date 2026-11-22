@@ -3,6 +3,7 @@ import cors from 'cors'
 import { getAllowedOrigins } from './config/env.js'
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js'
 import petsRouter from './routes/pets.js'
+import myListingsRouter from './routes/myListings.js'
 
 const app = express()
 
@@ -33,6 +34,7 @@ app.get('/api/health', (req, res) => {
 })
 
 app.use('/api/pets', petsRouter)
+app.use('/api/my-listings', myListingsRouter)
 
 app.use(notFoundHandler)
 app.use(errorHandler)
