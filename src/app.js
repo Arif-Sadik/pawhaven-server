@@ -1,0 +1,37 @@
+import express from 'express'
+import cors from 'cors'
+import { getAllowedOrigins } from './config/env.js'
+import { notFoundHandler, errorHandler } from './middleware/errorHandler.js'
+
+const app = express()
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      const allowed = getAllowedOrigins()
+      if (!origin || allowed.includes(origin)) {
+        return callback(null, true)
+      }
+      return callback(new Error('Origin is not allowed by CORS'))
+    },
+    credentials: true,
+  }),
+)
+
+app.use(express.json({ limit: '1mb' }))
+
+app.get('/api/health', (req, res) => {
+  res.json({
+    success: true,
+    data: {
+      status: 'ok',
+      service: 'pawhaven-server',
+      timestamp: new Date().toISOString(),
+    },
+  })
+})
+
+app.use(notFoundHandler)
+app.use(errorHandler)
+
+export default app
