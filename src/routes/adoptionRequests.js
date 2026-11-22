@@ -59,4 +59,27 @@ router.post(
   }),
 )
 
+router.delete(
+  '/:id',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const id = toObjectId(req.params.id, 'request id')
+    const requests = getRequestsCollection()
+    const request = await requests.findOne({ _id: id })
+
+    if (!request) {
+      throw new ApiError(404, 'Adoption request not found.')
+    }
+    if (request.userUid !== req.user.uid) {
+      throw new ApiError(403, 'You can only cancel your own adoption requests.')
+    }
+    if (request.status !== 'pending') {
+      throw new ApiError(409, 'Only pending requests can be cancelled.')
+    }
+
+    await requests.deleteOne({ _id: id, userUid: req.user.uid })
+    return sendSuccess(res, { deletedId: id.toString() })
+  }),
+)
+
 export default router

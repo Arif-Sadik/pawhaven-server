@@ -5,6 +5,7 @@ import { notFoundHandler, errorHandler } from './middleware/errorHandler.js'
 import petsRouter from './routes/pets.js'
 import myListingsRouter from './routes/myListings.js'
 import adoptionRequestsRouter from './routes/adoptionRequests.js'
+import myRequestsRouter from './routes/myRequests.js'
 
 const app = express()
 
@@ -37,6 +38,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/pets', petsRouter)
 app.use('/api/my-listings', myListingsRouter)
 app.use('/api/adoption-requests', adoptionRequestsRouter)
+app.use('/api/my-requests', myRequestsRouter)
 
 app.use(notFoundHandler)
 app.use(errorHandler)
