@@ -44,11 +44,14 @@ CLIENT_ORIGIN=http://localhost:5173
 FIREBASE_PROJECT_ID=
 FIREBASE_CLIENT_EMAIL=
 FIREBASE_PRIVATE_KEY=
+SEED_OWNER_UID=
+SEED_OWNER_EMAIL=
 ```
 
 - `MONGODB_URI` is the MongoDB Atlas connection string.
 - `CLIENT_ORIGIN` accepts one or more origins separated by commas.
 - Firebase Admin values come from a service account JSON file generated in Firebase Console → Project settings → Service accounts. Put the private key in `FIREBASE_PRIVATE_KEY` with `\n` escapes if your host requires a single line.
+- `SEED_OWNER_UID` and `SEED_OWNER_EMAIL` must identify a real Firebase test owner before running the seed script. They are intentionally empty in `.env.example`.
 - Never commit the service account JSON or the `.env` file.
 
 ## Local Installation
@@ -61,6 +64,8 @@ npm run dev
 
 The API starts on `http://localhost:5000` by default. `GET /api/health` works even when MongoDB is not configured, but pet routes need a valid database connection.
 
+The approval workflow uses a MongoDB session transaction, so the production MongoDB deployment must support transactions (MongoDB Atlas clusters do).
+
 ## Seed Data
 
 To add eight demonstration pets (dogs, cats, birds and rabbits):
@@ -69,7 +74,7 @@ To add eight demonstration pets (dogs, cats, birds and rabbits):
 npm run seed
 ```
 
-The seed is idempotent: running it again updates the same eight records instead of creating duplicates. Seeded pets are marked with `isSeed: true` and use the demo owner `demo@pawhaven.example`, so they are separate from listings created by real signed-in users. The seed does not run automatically on server start.
+The seed is idempotent: running it again updates the same eight records instead of creating duplicates. Seeded pets are marked with `isSeed: true` and use the configured Firebase test owner from `SEED_OWNER_UID` and `SEED_OWNER_EMAIL`. The seed exits with a setup message when either value is missing and does not run automatically on server start.
 
 ## Deployment on Render
 

@@ -17,6 +17,8 @@ export const env = {
   firebaseProjectId: process.env.FIREBASE_PROJECT_ID || '',
   firebaseClientEmail: process.env.FIREBASE_CLIENT_EMAIL || '',
   firebasePrivateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
+  seedOwnerUid: process.env.SEED_OWNER_UID || '',
+  seedOwnerEmail: process.env.SEED_OWNER_EMAIL || '',
 }
 
 export function validateEnv() {

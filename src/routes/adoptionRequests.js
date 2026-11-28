@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { withTransaction } from '../config/db.js'
 import { getPetsCollection, getRequestsCollection } from '../db/collections.js'
 import { requireAuth } from '../middleware/auth.js'
 import { asyncHandler, ApiError, sendSuccess } from '../utils/http.js'
@@ -54,7 +55,15 @@ router.post(
       requestDate: now,
     }
 
-    const result = await requests.insertOne(request)
+    let result
+    try {
+      result = await requests.insertOne(request)
+    } catch (error) {
+      if (error.code === 11000) {
+        throw new ApiError(409, 'You already have a pending adoption request for this pet.')
+      }
+      throw error
+    }
     return sendSuccess(res, { ...request, _id: result.insertedId }, 201)
   }),
 )
@@ -70,42 +79,55 @@ router.patch(
       throw new ApiError(400, 'Status must be either approved or rejected.')
     }
 
-    const requests = getRequestsCollection()
-    const request = await requests.findOne({ _id: id })
-    if (!request) {
-      throw new ApiError(404, 'Adoption request not found.')
-    }
+    const updated = await withTransaction(async (session) => {
+      const requests = getRequestsCollection()
+      const pets = getPetsCollection()
+      const request = await requests.findOne({ _id: id }, { session })
+      if (!request) {
+        throw new ApiError(404, 'Adoption request not found.')
+      }
 
-    const pet = await getPetsCollection().findOne({ _id: request.petId })
-    if (!pet) {
-      throw new ApiError(404, 'The related pet no longer exists.')
-    }
-    if (pet.ownerUid !== req.user.uid) {
-      throw new ApiError(403, 'Only the pet owner can review adoption requests.')
-    }
-    if (request.status !== 'pending') {
-      throw new ApiError(409, 'This request has already been finalized.')
-    }
-    if (status === 'approved' && pet.status !== 'available') {
-      throw new ApiError(409, 'This pet has already been adopted.')
-    }
+      const pet = await pets.findOne({ _id: request.petId }, { session })
+      if (!pet) {
+        throw new ApiError(404, 'The related pet no longer exists.')
+      }
+      if (pet.ownerUid !== req.user.uid) {
+        throw new ApiError(403, 'Only the pet owner can review adoption requests.')
+      }
+      if (request.status !== 'pending') {
+        throw new ApiError(409, 'This request has already been finalized.')
+      }
 
-    const updateResult = await requests.updateOne(
-      { _id: id, status: 'pending' },
-      { $set: { status } },
-    )
-    if (updateResult.matchedCount === 0) {
-      throw new ApiError(409, 'This request has already been finalized.')
-    }
+      if (status === 'approved') {
+        const petUpdate = await pets.updateOne(
+          { _id: pet._id, ownerUid: req.user.uid, status: 'available' },
+          { $set: { status: 'adopted', updatedAt: new Date() } },
+          { session },
+        )
+        if (petUpdate.matchedCount === 0) {
+          throw new ApiError(409, 'This pet has already been adopted.')
+        }
+      }
 
-    if (status === 'approved') {
-      await getPetsCollection().updateOne(
-        { _id: pet._id },
-        { $set: { status: 'adopted', updatedAt: new Date() } },
+      const requestUpdate = await requests.updateOne(
+        { _id: id, status: 'pending' },
+        { $set: { status } },
+        { session },
       )
-    }
+      if (requestUpdate.matchedCount === 0) {
+        throw new ApiError(409, 'This request has already been finalized.')
+      }
 
-    const updated = await requests.findOne({ _id: id })
+      if (status === 'approved') {
+        await requests.updateMany(
+          { petId: pet._id, status: 'pending', _id: { $ne: id } },
+          { $set: { status: 'rejected' } },
+          { session },
+        )
+      }
+
+      return requests.findOne({ _id: id }, { session })
+    })
     return sendSuccess(res, updated)
   }),
 )

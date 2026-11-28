@@ -1,15 +1,19 @@
 import 'dotenv/config'
 import { connectToDatabase, closeDatabase } from './config/db.js'
-import { validateEnv } from './config/env.js'
+import { env, validateEnv } from './config/env.js'
 import { seedPets } from './data/seedPets.js'
-
-const DEMO_OWNER = {
-  ownerUid: 'seed-demo-owner',
-  ownerEmail: 'demo@pawhaven.example',
-}
 
 async function main() {
   validateEnv()
+
+  if (!env.seedOwnerUid || !env.seedOwnerEmail) {
+    console.error(
+      'Cannot run the seed script without SEED_OWNER_UID and SEED_OWNER_EMAIL for a real Firebase test owner.',
+    )
+    process.exitCode = 1
+    return
+  }
+
   const db = await connectToDatabase()
 
   if (!db) {
@@ -27,7 +31,8 @@ async function main() {
       update: {
         $set: {
           ...pet,
-          ...DEMO_OWNER,
+          ownerUid: env.seedOwnerUid,
+          ownerEmail: env.seedOwnerEmail,
           isSeed: true,
           updatedAt: now,
         },
@@ -41,7 +46,7 @@ async function main() {
   console.log(
     `Seed complete: ${result.upsertedCount} inserted, ${result.modifiedCount} updated.`,
   )
-  console.log('Seeded pets are demonstration records owned by demo@pawhaven.example.')
+  console.log(`Seeded pets are owned by ${env.seedOwnerEmail}.`)
 }
 
 main()

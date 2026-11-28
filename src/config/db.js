@@ -29,6 +29,21 @@ export function getDb() {
   return database
 }
 
+export async function withTransaction(work) {
+  if (!client || !database) {
+    const error = new Error('Database is not connected. Check the server configuration.')
+    error.status = 503
+    throw error
+  }
+
+  const session = client.startSession()
+  try {
+    return await session.withTransaction(() => work(session))
+  } finally {
+    await session.endSession()
+  }
+}
+
 export async function closeDatabase() {
   if (client) {
     await client.close()

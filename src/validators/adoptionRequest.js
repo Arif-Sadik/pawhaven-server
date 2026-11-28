@@ -5,9 +5,18 @@ export function parsePickupDate(value) {
     throw new ApiError(400, 'Pickup date must be a valid date in YYYY-MM-DD format.')
   }
 
-  const date = new Date(`${value}T00:00:00`)
-  if (Number.isNaN(date.getTime())) {
-    throw new ApiError(400, 'Pickup date is not a valid date.')
+  const [year, month, day] = value.split('-').map(Number)
+  const date = new Date(0)
+  date.setHours(0, 0, 0, 0)
+  date.setFullYear(year, month - 1, day)
+
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    throw new ApiError(400, 'Pickup date is not a valid calendar date.')
   }
 
   const today = new Date()

@@ -10,5 +10,11 @@ export async function ensureIndexes(database) {
     { key: { userUid: 1, requestDate: -1 } },
     { key: { ownerUid: 1 } },
     { key: { petId: 1, status: 1 } },
+    {
+      key: { petId: 1, userUid: 1 },
+      name: 'pending_request_pet_user_unique',
+      unique: true,
+      partialFilterExpression: { status: 'pending' },
+    },
   ])
 }
